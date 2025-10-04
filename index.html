@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UPay  Payment— Login</title>
+  <style>
+    :root{
+      --bg1:#0052cc;
+      --bg2:#0066ff;
+      --card:#1a09a8;
+      --card-accent:#2a16ff;
+      --accent-light:rgba(255,255,255,0.06);
+      --glass: rgba(255,255,255,0.04);
+      --text:#ffffff;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Page frame */
+    .page {
+      width:100%;
+      max-width:420px;
+      padding:34px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .card{
+      width:100%;
+      background: linear-gradient(180deg, rgba(20,8,80,0.98), rgba(32,12,120,0.98));
+      border-radius:16px;
+      padding:28px;
+      box-shadow: 0 20px 60px rgba(6,9,40,0.6);
+      position:relative;
+      overflow:hidden;
+      transform-origin:center;
+      animation: cardIn 700ms cubic-bezier(.2,.9,.3,1);
+    }
+    @keyframes cardIn{
+      from { opacity:0; transform: translateY(30px) scale(.98);}
+      to   { opacity:1; transform: translateY(0) scale(1);}
+    }
+
+    /* top controls: language + small help */
+    .topbar {
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      margin-bottom:6px;
+    }
+
+    /* LANGUAGE BUTTON + MENU */
+    .lang-wrap { position:relative; }
+    .lang-btn {
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.08);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:10px;
+      cursor:pointer;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      font-weight:600;
+      backdrop-filter: blur(6px);
+    }
+    .lang-btn:active{ transform:translateY(1px) }
+    .lang-menu {
+      position:absolute;
+      right:0;
+      top:46px;
+      min-width:180px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border-radius:12px;
+      padding:8px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.4);
+      display:none;
+      z-index:40;
+      border:1px solid rgba(255,255,255,0.04);
+      backdrop-filter: blur(6px);
+    }
+    .lang-menu.open{ display:block; animation:fadeIn 180ms ease;}
+    @keyframes fadeIn{ from{opacity:0; transform: translateY(-6px)} to{opacity:1; transform:none} }
+    .lang-option {
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding:10px;
+      border-radius:8px;
+      cursor:pointer;
+      user-select:none;
+      font-weight:600;
+    }
+    .lang-option:hover{ background:var(--accent-light) }
+
+    /* Logo + toggle row */
+    .logo-row {
+      display:flex;
+      align-items:center;
+      gap:18px;
+      margin-top:6px;
+      margin-bottom:14px;
+    }
+
+    /* Animated circular logo */
+    .logo-wrap {
+      width:110px;
+      height:110px;
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .logo-ring {
+      width:110px;
+      height:110px;
+      border-radius:50%;
+      display:inline-grid;
+      place-items:center;
+      background: conic-gradient(from 90deg,#ffb01f, #ff6a00, #7e57ff, #26a6ff);
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,0.4));
+      animation: spin 7s linear infinite;
+      transition: transform .25s ease, opacity .25s ease;
+    }
+    .logo-ring.paused { animation-play-state: paused; opacity:0.86; transform:scale(.98) }
+
+    .logo-core{
+      width:80px;
+      height:80px;
+      background: radial-gradient(circle at 30% 30%, #0b1b3a 0%, #08102a 40%, #041024 100%);
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      box-shadow: inset 0 6px 24px rgba(255,255,255,0.02), 0 6px 18px rgba(3,6,30,0.6);
+    }
+
+    .logo-core .u-letter{
+      font-size:44px;
+      font-weight:800;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI";
+      background: linear-gradient(180deg,#ffb01f, #ff6a00);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.6);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* small toggle */
+    .toggle-row{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      justify-content:center;
+      margin-left:auto;
+      align-items:flex-end;
+    }
+    .toggle-label { font-size:13px; opacity:.9; font-weight:600 }
+    .switch {
+      position:relative;
+      display:inline-block;
+      width:28px;
+      height:14px;
+    }
+    .switch input { display:none }
+    .slider {
+      position:absolute; inset:0;
+      background:rgba(255,255,255,0.06);
+      border-radius:20px;
+      transition: .18s;
+      border:1px solid rgba(255,255,255,0.06);
+    }
+    .slider:before{
+      content:"";
+      position:absolute;
+      width:8px;height:8px;
+      left:3px; top:3px;
+      background:linear-gradient(180deg,#fff,#ddd);
+      border-radius:50%;
+      transition: .18s;
+      box-shadow: 0 2px 6px rgba(2,6,20,0.5);
+    }
+    .switch input:checked + .slider {
+      background: linear-gradient(90deg,#4b9cff,#0bb1ff);
+      border:1px solid rgba(255,255,255,0.12);
+    }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    /* form */
+    .title {
+      font-size:20px;
+      font-weight:800;
+      letter-spacing:0.2px;
+      margin-bottom:10px;
+    }
+    .sub { color:rgba(255,255,255,0.85); font-weight:600; margin-bottom:6px; }
+
+    label.field-label { display:block; margin-top:14px; font-weight:700; color:rgba(255,255,255,0.95) }
+
+    .field {
+      margin-top:8px;
+      position:relative;
+    }
+    input[type="text"], input[type="password"]{
+      width:100%;
+      padding:12px 14px;
+      border-radius:10px;
+      border:none;
+      outline:none;
+      font-size:15px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      color:var(--text);
+      box-shadow: 0 6px 18px rgba(3,6,30,0.4);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    input:focus { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+
+    .actions {
+      margin-top:18px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    .btn {
+      flex:1;
+      padding:12px 14px;
+      border-radius:12px;
+      border:none;
+      font-weight:800;
+      font-size:16px;
+      cursor:pointer;
+      background: linear-gradient(90deg,#000428,#2e2b88);
+      color:white;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .btn:hover{ transform: translateY(-3px) }
+    .btn.secondary {
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      font-weight:700;
+    }
+
+    .message {
+      margin-top:14px;
+      min-height:22px;
+      font-weight:700;
+    }
+
+    .countdown {
+      margin-top:12px;
+      font-weight:800;
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      padding:8px 12px;
+      border-radius:10px;
+      display:inline-block;
+      color: #ffd85c;
+      border:1px solid rgba(255,255,255,0.03);
+      box-shadow: inset 0 -6px 18px rgba(0,0,0,0.25);
+    }
+
+    /* smaller screens */
+    @media (max-width:420px){
+      .logo-wrap{width:92px;height:92px}
+      .logo-ring{width:92px;height:92px}
+      .logo-core{width:66px;height:66px}
+      .u-letter{font-size:36px}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card" role="main" aria-labelledby="upay-title">
+
+      <div class="topbar">
+        <div class="lang-wrap" id="langWrap">
+          <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false">
+            <span id="langEmoji">En</span>
+            <span id="langLabel" style="opacity:.95; margin-left:4px;">English</span>
+            <svg style="margin-left:8px" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="lang-menu" id="langMenu" role="menu" aria-label="Select language">
+            <div class="lang-option" data-lang="en" role="menuitem" tabindex="0">
+              <span>EN</span><div>English</div>
+            </div>
+            <div class="lang-option" data-lang="zh" role="menuitem" tabindex="0">
+              <span>🇨🇳</span><div>中文</div>
+            </div>
+            <div class="lang-option" data-lang="ru" role="menuitem" tabindex="0">
+              <span>🇷🇺</span><div>Русский</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="logo-row">
+        <div class="logo-wrap" aria-hidden="true">
+          <div id="logoRing" class="logo-ring">
+            <div class="logo-core">
+              <div class="u-letter">U</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row" aria-hidden="false">
+          <div class="toggle-label" id="logoToggleLabel">UI</div>
+          <label class="switch" title="Toggle logo animation">
+            <input type="checkbox" id="logoToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <div class="title" id="upay-title">Upay</div>
+        <div class="sub" id="subheading">Log In To Become Premium User & Exclusive Payment Service</div>
+
+        <label class="field-label" id="label-login">Login Id:</label>
+        <div class="field">
+          <input id="loginId" autocomplete="username" type="text" inputmode="text" />
+        </div>
+
+        <label class="field-label" id="label-pass">Password:</label>
+        <div class="field">
+          <input id="password" autocomplete="current-password" type="password" />
+        </div>
+
+        <div class="actions">
+          <button id="loginBtn" class="btn" aria-pressed="false">Login</button>
+          <button id="clearBtn" class="btn secondary" title="Clear">Clear</button>
+        </div>
+
+        <div class="message" id="messageArea" aria-live="polite"></div>
+        <div id="countdownArea" class="countdown" style="display:none"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ------ Configuration ------
+    const TEST_CREDENTIALS = { login: "admin", pass: "1234" };
+    const MAX_ATTEMPTS = 3;
+    const BLOCK_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+    // ------ DOM ------
+    const loginIdInput = document.getElementById("loginId");
+    const passwordInput = document.getElementById("password");
+    const loginBtn = document.getElementById("loginBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const messageArea = document.getElementById("messageArea");
+    const countdownArea = document.getElementById("countdownArea");
+    const logoToggle = document.getElementById("logoToggle");
+    const logoRing = document.getElementById("logoRing");
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    const langWrap = document.getElementById("langWrap");
+    const langEmoji = document.getElementById("langEmoji");
+    const langLabel = document.getElementById("langLabel");
+
+    // labels that will be translated
+    const labels = {
+      title: document.getElementById("upay-title"),
+      sub: document.getElementById("subheading"),
+      labelLogin: document.getElementById("label-login"),
+      labelPass: document.getElementById("label-pass"),
+      loginBtn,
+      clearBtn,
+      logoToggleLabel: document.getElementById("logoToggleLabel"),
+      messageArea
+    };
+
+    // ------ Persistence keys ------
+    const LS_ATTEMPTS = "upay_attempts";
+    const LS_BLOCKED_UNTIL = "upay_blocked_until";
+    const LS_LANG = "upay_lang";
+    const LS_LOGO_ANIM = "upay_logo_anim";
+
+    // ------ Languages ------
+    const I18N = {
+      en: {
+        emoji: "🇬🇧", name:"English",
+        title:"Upay Payment",
+        sub:"Welcome to UPay — Please log in first",
+        loginLabel:"Login Id:",
+        passLabel:"Password:",
+        loginBtn:"Login",
+        clearBtn:"Clear",
+        logoToggle:"   ",
+        success:"✅ Login successful!",
+        wrong:"❌ Wrong credentials! Attempt",
+        blockedPrefix:"🔒 Too many attempts. Blocked for:",
+        blockedEnd:"Wait until access is allowed.Contact Admin For Login Id",
+        blockedBtn:"Blocked"
+      },
+      zh: {
+        emoji: "🇨🇳", name:"中文",
+        title:"Upay Payment",
+        sub:"欢迎来到UPay — 请先登录",
+        loginLabel:"登录账号:",
+        passLabel:"密码:",
+        loginBtn:"登录",
+        clearBtn:"清除",
+        logoToggle:"",
+        success:"✅ 登录成功！",
+        wrong:"❌ 错误的凭据！尝试次数",
+        blockedPrefix:"🔒 尝试过多，锁定：",
+        blockedEnd:"请稍后再试。",
+        blockedBtn:"已锁定"
+      },
+      ru: {
+        emoji: "🇷🇺", name:"Русский",
+        title:"Upay Payment",
+        sub:"Добро пожаловать в UPay — Пожалуйста, сначала войдите в систему",
+        loginLabel:"Логин:",
+        passLabel:"Пароль:",
+        loginBtn:"Войти",
+        clearBtn:"Очистить",
+        logoToggle:"   ",
+        success:"✅ Вход успешен!",
+        wrong:"❌ Неправильные данные! Попытка",
+        blockedPrefix:"🔒 Слишком много попыток. Блок до:",
+        blockedEnd:"Попробуйте позже.",
+        blockedBtn:"Заблокировано"
+      }
+    };
+
+    // current state
+    let attempts = parseInt(localStorage.getItem(LS_ATTEMPTS) || "0", 10) || 0;
+    let blockedUntil = parseInt(localStorage.getItem(LS_BLOCKED_UNTIL) || "0", 10) || 0;
+    let currentLang = localStorage.getItem(LS_LANG) || "en";
+    let logoAnimEnabled = (localStorage.getItem(LS_LOGO_ANIM) || "1") === "1";
+
+    // ---------- Initialization ----------
+    function init(){
+      // apply initial language
+      applyLanguage(currentLang);
+
+      // apply logo animation preference
+      logoToggle.checked = logoAnimEnabled;
+      applyLogoAnim(logoAnimEnabled);
+
+      // set UI based on block state
+      checkBlockState();
+
+      // event listeners
+      loginBtn.addEventListener("click", onLogin);
+      clearBtn.addEventListener("click", onClear);
+      logoToggle.addEventListener("change", () => {
+        logoAnimEnabled = logoToggle.checked;
+        localStorage.setItem(LS_LOGO_ANIM, logoAnimEnabled ? "1":"0");
+        applyLogoAnim(logoAnimEnabled);
+      });
+
+      // language menu open/close
+      langBtn.addEventListener("click", toggleLangMenu);
+      langMenu.querySelectorAll(".lang-option").forEach(opt=>{
+        opt.addEventListener("click", ()=>{ selectLang(opt.dataset.lang) });
+        opt.addEventListener("keydown", (e)=>{ if(e.key === "Enter" || e.key===" ") selectLang(opt.dataset.lang) });
+      });
+
+      // close menu when clicking outside
+      document.addEventListener("click", (e)=>{
+        if(!langWrap.contains(e.target)) { closeLangMenu(); }
+      });
+
+      // handle pressing Enter on password
+      passwordInput.addEventListener("keydown", e => { if(e.key === "Enter") onLogin(); });
+
+      // show stored attempt message if any
+      updateAttemptMessage();
+    }
+
+    // ---------- Language handling ----------
+    function applyLanguage(lang){
+      currentLang = lang;
+      localStorage.setItem(LS_LANG, lang);
+      const d = I18N[lang];
+
+      langEmoji.textContent = d.emoji;
+      langLabel.textContent = d.name;
+
+      labels.title.textContent = d.title;
+      labels.sub.textContent = d.sub;
+      labels.labelLogin.textContent = d.loginLabel;
+      labels.labelPass.textContent = d.passLabel;
+      labels.loginBtn.textContent = d.loginBtn;
+      labels.clearBtn.textContent = d.clearBtn;
+      labels.logoToggleLabel.textContent = d.logoToggle;
+
+      updateAttemptMessage(); // refresh any messages in correct language
+    }
+
+    function toggleLangMenu(){
+      const isOpen = langMenu.classList.contains("open");
+      if(isOpen) closeLangMenu(); else {
+        langMenu.classList.add("open");
+        langBtn.setAttribute("aria-expanded","true");
+      }
+    }
+    function closeLangMenu(){
+      langMenu.classList.remove("open");
+      langBtn.setAttribute("aria-expanded","false");
+    }
+    function selectLang(lang){ applyLanguage(lang); closeLangMenu(); }
+
+  
+      // ---------- Logo animation ----------
+    function applyLogoAnim(enabled){
+      if(enabled){ logoRing.classList.remove("paused"); }
+      else { logoRing.classList.add("paused"); }
+    }
+    // ---------- Login flow ----------
+    function onLogin(){
+      const now = Date.now();
+      if(blockedUntil && now < blockedUntil){
+        startCountdown(); // ensure countdown visible
+        return;
+      }
+
+      const login = loginIdInput.value.trim();
+      const pass = passwordInput.value;
+
+      // Simple test check
+      if(login === TEST_CREDENTIALS.login && pass === TEST_CREDENTIALS.pass){
+        // success
+        attempts = 0;
+        localStorage.setItem(LS_ATTEMPTS, attempts.toString());
+        localStorage.removeItem(LS_BLOCKED_UNTIL);
+        blockedUntil = 0;
+        setMessage(I18N[currentLang].success, "success");
+        countdownArea.style.display = "none";
+        enableFields(true);
+        return;
+      }
+
+      // wrong credentials
+      attempts = (attempts || 0) + 1;
+      localStorage.setItem(LS_ATTEMPTS, attempts.toString());
+      setMessage(`${I18N[currentLang].wrong} ${attempts}/${MAX_ATTEMPTS}`, "error");
+
+      if(attempts >= MAX_ATTEMPTS){
+        blockedUntil = now + BLOCK_MS;
+        localStorage.setItem(LS_BLOCKED_UNTIL, blockedUntil.toString());
+        setMessage(I18N[currentLang].blockedPrefix + " 24h", "error");
+        enableFields(false);
+        startCountdown();
+      }
+    }
+
+    function onClear(){
+      loginIdInput.value = "";
+      passwordInput.value = "";
+      setMessage("", "");
+    }
+
+    function setMessage(text, type){
+      messageArea.textContent = text;
+      messageArea.style.color = type === "success" ? "#9ff5b1" : type === "error" ? "#ffb3b3" : "inherit";
+    }
+
+    // enable or disable form fields and login button
+    function enableFields(enable){
+      loginIdInput.disabled = !enable;
+      passwordInput.disabled = !enable;
+      loginBtn.disabled = !enable;
+      loginBtn.setAttribute("aria-disabled", (!enable).toString());
+    }
+
+    // ---------- Countdown ----------
+    let countdownTimer = null;
+    function startCountdown(){
+      if(!blockedUntil || Date.now() >= blockedUntil){
+        // not blocked
+        countdownArea.style.display = "none";
+        localStorage.removeItem(LS_BLOCKED_UNTIL);
+        attempts = 0;
+        localStorage.setItem(LS_ATTEMPTS, attempts.toString());
+        enableFields(true);
+        return;
+      }
+      // ensure UI disabled
+      enableFields(false);
+      countdownArea.style.display = "inline-block";
+
+      if(countdownTimer) clearInterval(countdownTimer);
+      updateCountdownUI(); // initial paint
+      countdownTimer = setInterval(()=>{
+        if(!blockedUntil || Date.now() >= blockedUntil){
+          clearInterval(countdownTimer);
+          blockedUntil = 0;
+          localStorage.removeItem(LS_BLOCKED_UNTIL);
+          attempts = 0;
+          localStorage.setItem(LS_ATTEMPTS, attempts.toString());
+          enableFields(true);
+          countdownArea.style.display = "none";
+          setMessage("", "");
+          return;
+        }
+        updateCountdownUI();
+      },1000);
+    }
+
+    function updateCountdownUI(){
+      const now = Date.now();
+      let remaining = blockedUntil - now;
+      if(remaining < 0) remaining = 0;
+
+      const totalSeconds = Math.floor(remaining / 1000);
+      const days = Math.floor(totalSeconds / (3600*24));
+      const hours = Math.floor((totalSeconds % (3600*24)) / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = Math.floor(totalSeconds % 60);
+
+      const prefix = I18N[currentLang].blockedPrefix;
+      let timeStr = "";
+      if(days > 0) timeStr += `${days}d `;
+      timeStr += `${String(hours).padStart(2,'0')}h ${String(mins).padStart(2,'0')}m ${String(secs).padStart(2,'0')}s`;
+
+      countdownArea.textContent = `${prefix} ${timeStr}`;
+      setMessage(I18N[currentLang].blockedEnd, "error");
+    }
+
+    // ---------- Helpers ----------
+    function updateAttemptMessage(){
+      if(blockedUntil && Date.now() < blockedUntil){
+        startCountdown();
+        return;
+      }
+      // not blocked
+      if(attempts > 0){
+        setMessage(`${I18N[currentLang].wrong} ${attempts}/${MAX_ATTEMPTS}`, "error");
+      } else {
+        setMessage("", "");
+      }
+    }
+
+    function checkBlockState(){
+      const now = Date.now();
+      if(blockedUntil && now < blockedUntil){
+        // blocked
+        enableFields(false);
+        startCountdown();
+      } else {
+        // not blocked
+        blockedUntil = 0;
+        localStorage.removeItem(LS_BLOCKED_UNTIL);
+        enableFields(true);
+      }
+    }
+
+    // initialize
+    init();
+
+    // expose for console (optional dev)
+    window._UPAY = {
+      resetStorage: ()=> { localStorage.removeItem(LS_ATTEMPTS); localStorage.removeItem(LS_BLOCKED_UNTIL); localStorage.removeItem(LS_LANG); localStorage.removeItem(LS_LOGO_ANIM); location.reload(); }
+    };
+  </script>
+</body>
+</html>
